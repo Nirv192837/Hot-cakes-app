@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hot Cakes Tracker</title>
+<meta name="theme-color" content="#0A0C10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hot Cakes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:#0A0C10;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.card{background:#12151D;border:1px solid #1e2331;border-radius:20px;padding:16px;margin-top:14px}
+.in{background:#0A0C10;border:1px solid #262c3c;border-radius:12px;padding:9px 10px;color:#fff;width:100%;font-size:16px;min-width:0}
+.in:focus{outline:none;border-color:#00E676;box-shadow:0 0 0 2px rgba(0,230,118,.25)}
+select.in{appearance:none}
+.mut{color:#B0B8C4}.g{color:#00E676}.cy{color:#00E5FF}.rd{color:#FF5252}
+.sb{width:42px;height:42px;border-radius:12px;background:#1a1f2b;color:#fff;font-size:22px;font-weight:700;flex:none;transition:transform .12s}
+.bb{width:72px;height:64px;border-radius:18px;background:#1a1f2b;color:#fff;font-size:34px;font-weight:700;transition:transform .12s,box-shadow .2s}
+.gb{background:#00C853;color:#04130a;box-shadow:0 0 18px rgba(0,230,118,.35)}
+.sb:active,.bb:active,.act:active{transform:scale(.92)}
+.act{border-radius:14px;padding:12px 14px;font-weight:700;transition:transform .12s;width:100%}
+.act.gr{background:#00E676;color:#04130a;box-shadow:0 0 18px rgba(0,230,118,.3)}
+.act.cn{background:#12303a;color:#00E5FF;border:1px solid #00B4D8}
+.act.dg{background:#2a1517;color:#FF5252;border:1px solid #FF5252}
+.chip{padding:7px 14px;border-radius:999px;background:#1a1f2b;font-size:14px;color:#B0B8C4}
+.chip.on{background:#00E676;color:#04130a;font-weight:700}
+.badge{font-size:11px;padding:5px 10px;border-radius:999px;background:#0e2a1b;color:#00E676;border:1px solid #00C853;white-space:nowrap}
+.pn{border-radius:16px;padding:14px;flex:1}
+.bar{height:16px;border-radius:99px;background:#0A0C10;overflow:hidden;border:1px solid #1e2331}
+.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#00C853,#00E676);box-shadow:0 0 14px #00E676;transition:width .5s}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(18,21,29,.96);border-top:1px solid #1e2331;display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:20;backdrop-filter:blur(10px)}
+.nb{flex:1;padding:6px 0;font-size:11px;color:#8b94a3;border-radius:12px}
+.nb b{display:block;font-size:22px;font-weight:400}
+.nb.on{color:#00E676;background:#0e2a1b}
+.row{display:flex;gap:8px;align-items:center}
+</style></head>
+<body>
+<main id="app" class="px-4 pt-4 max-w-md mx-auto"></main>
+<nav>
+<button class="nb" onclick="go(0)"><b>🛒</b>Ventas</button>
+<button class="nb" onclick="go(1)"><b>🧮</b>Costos</button>
+<button class="nb" onclick="go(2)"><b>📋</b>Pedidos</button>
+<button class="nb" onclick="go(3)"><b>🎮</b>Meta PC</button>
+</nav>
+<script>
+const KEY='hct_v1';
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
+function seed(){return{pc:25,pf:30,goal:15000,made:12,sc:0,sf:0,tanda:12,
+sup:[{n:'Harina (800 g)',c:28,y:40,u:'a'},{n:'Leche (1 L)',c:25,y:40,u:'a'},{n:'Huevo (12 pzas)',c:45,y:48,u:'a'},{n:'Domos PET (100 pzas)',c:85,y:100,u:'a'},{n:'Nutella (350 g)',c:75,y:25,u:'a'},{n:'Lechera (670 g)',c:24,y:25,u:'a'},{n:'Fruta (fresa y plátano)',c:35,y:10,u:'f'},{n:'Gas, mantequilla, tenedores y servilletas',c:40,y:40,u:'a'}],
+parts:[{n:'Gabinete y Fuente',p:1800},{n:'RAM 16GB',p:1100},{n:'RX 7600',p:4800},{n:'Procesador Ryzen 5',p:3200},{n:'Tarjeta Madre y SSD',p:2500},{n:'Periféricos y Monitor',p:1600}],
+ord:[{id:1,n:'Dani',g:'402',p:'c',q:2,m:50,s:'d'},{id:2,n:'Memo',g:'305',p:'f',q:1,m:30,s:'e'}],
+hist:[{d:ago(4),b:11,t:295,i:88,g:207},{d:ago(3),b:12,t:312,i:92,g:220},{d:ago(2),b:9,t:240,i:80,g:160},{d:ago(1),b:12,t:330,i:96,g:234}]}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const m=n=>'$'+(+n).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const m0=n=>'$'+(+n).toLocaleString('es-MX',{maximumFractionDigits:0});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tab=0,flt='t',conf='',showJ=false;
+const vib=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
+const go=i=>{vib();tab=i;R();scrollTo(0,0)};
+const cost=u=>S.sup.reduce((a,x)=>a+((x.u==='a'||x.u===u)?x.c/(x.y||1):0),0);
+function calc(){const cc=cost('c'),cf=cost('f'),sold=S.sc+S.sf,total=S.sc*S.pc+S.sf*S.pf;
+const avg=sold?(S.sc*cc+S.sf*cf)/sold:(cc+cf)/2,inv=S.made*avg,saved=S.hist.reduce((a,h)=>a+h.g,0);
+return{cc,cf,sold,total,avg,inv,profit:total-inv,saved,avgD:S.hist.length?saved/S.hist.length:0}}
+function hitos(saved){let cum=0,f=false;return S.parts.map(p=>{cum+=p.p;let st='🔒';if(saved>=cum)st='✅';else if(!f){st='⏳';f=true}return{n:p.n,p:p.p,st}})}
+function chg(k,d){vib();S[k]=Math.max(0,(+S[k]||0)+d);save();R()}
+function setN(k,v){S[k]=Math.max(0,parseFloat(v)||0);save();R()}
+function setSup(i,f,v){S.sup[i][f]=f==='n'||f==='u'?v:Math.max(0,parseFloat(v)||0);save();R()}
+function setPart(i,f,v){S.parts[i][f]=f==='n'?v:Math.max(0,parseFloat(v)||0);save();R()}
+function ask(k,fn){vib();if(conf===k){conf='';fn()}else{conf=k;setTimeout(()=>{if(conf===k){conf='';R()}},3000)}R()}
+const cf=(k,t,c)=>conf===k?'¿Seguro? Toca otra vez':t;
+function corte(){const c=calc();if(!c.sold&&!S.made)return;S.hist.push({d:ago(0),b:c.sold,t:c.total,i:c.inv,g:c.profit});S.sc=0;S.sf=0;save();R()}
+function addSup(){S.sup.push({n:'Nuevo insumo',c:0,y:1,u:'a'});save();R()}
+function addPart(){S.parts.push({n:'Nuevo componente',p:0});save();R()}
+function addOrd(){const g=id=>document.getElementById(id).value;const n=g('o_n').trim();if(!n)return;
+const p=g('o_p'),q=Math.max(1,parseInt(g('o_q'))||1),mm=parseFloat(g('o_m'))||q*(p==='c'?S.pc:S.pf);
+S.ord.unshift({id:Date.now(),n,g:g('o_g').trim(),p,q,m:mm,s:g('o_s')});save();vib();R()}
+const setOrd=(id,s)=>{vib();S.ord.find(o=>o.id===id).s=s;save();R()};
+const delOrd=id=>ask('o'+id,()=>{S.ord=S.ord.filter(o=>o.id!==id);save();R()});
+function msg(c){if(!c.sold)return'Aún no hay ventas hoy. Cada caja es un paso hacia tu PC.';
+if(S.made&&c.sold>=S.made)return'Agotado: vendiste todo lo que llevaste. Día perfecto.';
+if(c.profit<0)return'Llevas '+c.sold+' cajas. Primero se cubre la inversión del día; después todo es para tu PC.';
+return'Vas bien: '+c.sold+' de '+S.made+' cajas vendidas. La ganancia de hoy ya cuenta.'}
+function v1(){const c=calc(),pct=Math.min(100,c.saved/S.goal*100),falta=Math.max(0,S.goal-c.saved);
+const pb=((S.pc-c.cc)+(S.pf-c.cf))/2,cajas=pb>0?Math.ceil(falta/pb):0;
+const meses=c.avgD>0?(falta/c.avgD/20).toFixed(1):'—';
+const fia=S.ord.filter(o=>o.s==='d'),fsum=fia.reduce((a,o)=>a+o.m,0);
+const prod=(k,nom,sub,pr,q)=>`<div class="card"><p class="font-bold text-lg">${nom} <span class="g">${m0(pr)}</span></p><p class="text-xs mut">${sub}</p>
+<div class="row justify-between mt-3"><button class="bb" onclick="chg('${k}',-1)">−</button><span class="text-4xl font-extrabold">${q}</span><button class="bb gb" onclick="chg('${k}',1)">+</button></div>
+<p class="text-xs mut text-center mt-2">Hoy: ${q} vendidas (${m0(q*pr)})</p></div>`;
+return`<header class="row justify-between items-start"><div><h1 class="text-xl font-extrabold">🔥 HOT CAKES TRACKER</h1>
+<p class="text-xs mut mt-1">Hoy: ${new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}</p></div><span class="badge">Jefe de Ventas: Nirv</span></header>
+<section class="card row justify-between"><div><p class="text-xs mut">Producción de hoy</p><p class="font-bold">${S.made} cajas hechas</p></div>
+<div class="row"><button class="sb" onclick="chg('made',-1)">−</button><input class="in text-center" style="width:64px" type="number" inputmode="numeric" value="${S.made}" onchange="setN('made',this.value)"><button class="sb" onclick="chg('made',1)">+</button></div></section>
+<section class="card" style="box-shadow:0 0 24px rgba(0,230,118,.12)"><p class="font-extrabold">MI PC GAMER 🚀</p>
+<div class="bar mt-3"><i style="width:${pct}%"></i></div>
+<p class="mt-2 font-bold"><span class="g">${m0(c.saved)}</span> / ${m0(S.goal)} MXN (${pct.toFixed(1)}%)</p>
+<p class="text-xs mut mt-1">Faltan ${m0(falta)} MXN (~${cajas} cajas) | Meta: ${meses} meses</p>
+<div class="mt-3 text-sm space-y-1">${hitos(c.saved).map(h=>`<p>${h.st} ${esc(h.n)} <span class="mut">(${m0(h.p)})</span></p>`).join('')}</div>
+<p class="mt-3 text-sm g">${msg(c)}</p></section>
+<h2 class="font-extrabold mt-5">CAJA RÁPIDA 🛒</h2>
+${prod('sc','Clásicos','Lechera / Nutella',S.pc,S.sc)}${prod('sf','Con Fruta','Plátano + Fresa + Toppings',S.pf,S.sf)}
+<p class="text-center mt-3 font-bold">Total vendido hoy: <span class="g">${m0(c.total)} MXN</span> <span class="mut text-sm">(${c.sold}/${S.made} cajas)</span></p>
+<section class="card"><p class="font-extrabold">SEPARACIÓN AUTOMÁTICA DE HOY 💰</p><p class="text-xs mut">Regla de oro: guarda la inversión, ahorra el resto.</p>
+<div class="row mt-3 items-stretch"><div class="pn" style="background:#0c2229;border:1px solid #00B4D8"><p class="text-xs cy">Bote de reinversión (no tocar)</p><p class="text-xl font-extrabold cy">${m(c.inv)}</p><p class="text-xs mut">Costo de las ${S.made} cajas (${m(c.avg)} c/u)</p></div>
+<div class="pn" style="background:#0c2417;border:1px solid #00C853"><p class="text-xs g">Ganancia libre PC 🐷</p><p class="text-xl font-extrabold ${c.profit<0?'rd':'g'}">${m(c.profit)}</p><p class="text-xs mut">${c.profit<0?'Aún falta cubrir la inversión':'Neto para tu PC gamer'}</p></div></div>
+<button class="act gr mt-3" onclick="ask('corte',corte)">${cf('corte','Registrar corte del día')}</button></section>
+<section class="card"><p class="font-extrabold">FIADOS PENDIENTES 📋</p>${fia.length?`<p class="rd font-bold mt-1">${m0(fsum)} por cobrar</p>`+fia.slice(0,3).map(o=>`<p class="text-sm mut">${esc(o.n)} ${o.g?'('+esc(o.g)+')':''}: ${m0(o.m)}</p>`).join(''):'<p class="text-sm mut mt-1">Nadie te debe nada ahora.</p>'}</section>`}
+function v2(){const c=calc(),N=S.tanda;
+const pr=(l,k)=>`<div><p class="text-xs mut">${l}</p><input class="in" type="number" inputmode="decimal" value="${S[k]}" onchange="setN('${k}',this.value)"></div>`;
+const sup=S.sup.map((x,i)=>`<div class="card" style="margin-top:10px;padding:12px"><input class="in" value="${esc(x.n)}" onchange="setSup(${i},'n',this.value)">
+<div class="row mt-2"><div class="flex-1"><p class="text-xs mut">Costo $</p><input class="in" type="number" inputmode="decimal" value="${x.c}" onchange="setSup(${i},'c',this.value)"></div>
+<div class="flex-1"><p class="text-xs mut">Rinde (cajas)</p><input class="in" type="number" inputmode="decimal" value="${x.y}" onchange="setSup(${i},'y',this.value)"></div>
+<div class="flex-1"><p class="text-xs mut">Se usa en</p><select class="in" onchange="setSup(${i},'u',this.value)"><option value="a" ${x.u==='a'?'selected':''}>Ambas</option><option value="c" ${x.u==='c'?'selected':''}>Clásicos</option><option value="f" ${x.u==='f'?'selected':''}>Fruta</option></select></div></div>
+<div class="row justify-between mt-2"><span class="text-xs cy">${m(x.c/(x.y||1))} por caja</span><button class="text-xs rd" onclick="ask('s${i}',()=>{S.sup.splice(${i},1);save();R()})">${cf('s'+i,'Quitar')}</button></div></div>`).join('');
+const box=(n,pr,co,col)=>`<div class="card" style="margin-top:10px"><p class="font-bold">${n}</p><div class="row justify-between mt-2"><div><p class="text-xs mut">Costo (reinversión)</p><p class="font-extrabold cy">${m(co)}</p></div><div class="text-right"><p class="text-xs mut">Ganancia libre</p><p class="font-extrabold ${pr-co<0?'rd':'g'}">${m(pr-co)} (${(pr?(pr-co)/pr*100:0).toFixed(0)}%)</p></div></div></div>`;
+const tot=S.sup.reduce((a,x)=>a+x.c*N/(x.y||1),0),mixC=(c.cc+c.cf)/2*N,rev=N*(S.pc+S.pf)/2;
+const lst=S.sup.map(x=>`<p class="row justify-between text-sm"><span class="mut">${esc(x.n)}<br><span class="text-xs">${(N/(x.y||1)*100).toFixed(0)}% del paquete</span></span><span class="cy">${m(x.c*N/(x.y||1))}</span></p>`).join('');
+return`<h1 class="text-xl font-extrabold">COSTOS E INSUMOS 🧮</h1>
+<section class="card"><p class="font-extrabold">PRECIOS DE VENTA 🏷️</p><div class="grid grid-cols-2 gap-3 mt-2">${pr('Clásicos ($)','pc')}${pr('Con Fruta ($)','pf')}</div></section>
+<h2 class="font-extrabold mt-5">INSUMOS (BODEGA AURRERA) 🛒</h2>${sup}<button class="act cn mt-3" onclick="addSup()">+ Agregar insumo</button>
+<h2 class="font-extrabold mt-5">COSTO REAL POR CAJITA 💰</h2>${box('Clásica',S.pc,c.cc)}${box('Con Fruta',S.pf,c.cf)}
+<p class="text-xs mut mt-2">Al cobrar, guarda el costo para reinvertir; lo que sobra es para tu PC.</p>
+<section class="card"><p class="font-extrabold">CALCULADORA DE TANDA Y SÚPER 📝</p><p class="text-xs mut">¿Cuántas cajitas harás para mañana?</p>
+<div class="row justify-center mt-2"><button class="sb" onclick="chg('tanda',-1)">−</button><input class="in text-center text-xl font-bold" style="width:80px" type="number" inputmode="numeric" value="${N}" onchange="setN('tanda',this.value)"><button class="sb" onclick="chg('tanda',1)">+</button></div>
+<div class="mt-3 space-y-2">${lst}</div>
+<div class="mt-3 pt-3" style="border-top:1px solid #1e2331"><p class="row justify-between"><span>Inversión requerida</span><b class="cy">${m(tot)}</b></p><p class="row justify-between"><span>Ganancia estimada</span><b class="g">${m(rev-mixC)}</b></p><p class="text-xs mut mt-1">Estimación con mitad clásicos y mitad con fruta.</p></div></section>`}
+function v3(){const L=S.ord.filter(o=>flt==='t'||(flt==='d'&&o.s!=='p')||(flt==='p'&&o.s==='p'));
+const por=S.ord.filter(o=>o.s==='d').reduce((a,o)=>a+o.m,0),nm={e:'Por entregar',d:'Debe / Fiado',p:'Pagado'};
+const ch=(k,t)=>`<button class="chip ${flt===k?'on':''}" onclick="flt='${k}';R()">${t}</button>`;
+return`<h1 class="text-xl font-extrabold">PEDIDOS Y FIADOS 📋</h1>
+<section class="card"><div class="grid grid-cols-2 gap-2"><input id="o_n" class="in" placeholder="Nombre o apodo"><input id="o_g" class="in" placeholder="Salón (ej. 402)">
+<select id="o_p" class="in"><option value="c">Clásico</option><option value="f">Con Fruta</option></select><input id="o_q" class="in" type="number" inputmode="numeric" value="1" placeholder="Cantidad">
+<input id="o_m" class="in" type="number" inputmode="decimal" placeholder="Monto $ (auto)"><select id="o_s" class="in"><option value="e">Por entregar</option><option value="d">Debe / Fiado</option><option value="p">Pagado</option></select></div>
+<button class="act gr mt-3" onclick="addOrd()">Agregar pedido</button></section>
+<p class="mt-4 font-bold rd">${m0(por)} MXN por cobrar</p>
+<div class="row mt-2">${ch('t','Todos')}${ch('d','Pendientes')}${ch('p','Pagados')}</div>
+${L.length?L.map(o=>`<div class="card" style="margin-top:10px;padding:12px"><div class="row justify-between"><div><p class="font-bold">${esc(o.n)} <span class="text-xs mut">${o.g?'· '+esc(o.g):''}</span></p><p class="text-xs mut">${o.q} × ${o.p==='c'?'Clásico':'Con Fruta'} · ${m0(o.m)}</p></div>
+<span class="text-xs px-2 py-1 rounded-full" style="background:${o.s==='d'?'#2a1517;color:#FF5252':o.s==='p'?'#0e2a1b;color:#00E676':'#12303a;color:#00E5FF'}">${o.s==='d'?'Debe '+m0(o.m):nm[o.s]}</span></div>
+<div class="row mt-2">${o.s!=='p'?`<button class="act gr" style="padding:8px" onclick="setOrd(${o.id},'p')">Cobrar / Pagado</button>`:''}${o.s==='e'?`<button class="act cn" style="padding:8px" onclick="setOrd(${o.id},'d')">Fiado</button>`:''}<button class="act dg" style="padding:8px;width:auto" onclick="delOrd(${o.id})">${conf==='o'+o.id?'¿Seguro?':'🗑'}</button></div></div>`).join(''):'<p class="mut text-center mt-6">No hay pedidos en esta lista.</p>'}`}
+function v4(){const c=calc(),pct=Math.min(100,c.saved/S.goal*100),falta=Math.max(0,S.goal-c.saved),dias=c.avgD>0?Math.ceil(falta/c.avgD):null;
+const sum=S.parts.reduce((a,p)=>a+p.p,0),best=S.hist.reduce((b,h)=>(!b||h.g>b.g?h:b),null);
+const stat=(l,v,cl)=>`<div class="card" style="margin-top:0;padding:12px"><p class="text-xs mut">${l}</p><p class="font-extrabold ${cl||''}">${v}</p></div>`;
+return`<h1 class="text-xl font-extrabold">META PC E HISTORIAL 🎮</h1>
+<section class="card"><p class="text-xs mut">Meta total (MXN)</p><input class="in" type="number" inputmode="decimal" value="${S.goal}" onchange="setN('goal',this.value)">
+<div class="bar mt-3"><i style="width:${pct}%"></i></div><p class="mt-2 text-sm"><b class="g">${m0(c.saved)}</b> de ${m0(S.goal)} (${pct.toFixed(1)}%)</p>
+<p class="text-xs mut">${dias===null?'Registra un corte para estimar los días.':'A tu ritmo promedio faltan ~'+dias+' días de venta.'}</p></section>
+<h2 class="font-extrabold mt-5">COMPONENTES</h2>
+${S.parts.map((p,i)=>`<div class="card" style="margin-top:8px;padding:10px"><div class="row"><input class="in" value="${esc(p.n)}" onchange="setPart(${i},'n',this.value)"><input class="in" style="width:100px" type="number" inputmode="decimal" value="${p.p}" onchange="setPart(${i},'p',this.value)"><button class="rd" onclick="ask('p${i}',()=>{S.parts.splice(${i},1);save();R()})">${conf==='p'+i?'¿Seguro?':'🗑'}</button></div></div>`).join('')}
+<button class="act cn mt-3" onclick="addPart()">+ Agregar componente</button>
+<p class="text-xs mut mt-2">Presupuesto de componentes: ${m0(sum)} ${sum!==S.goal?`(${sum>S.goal?'sobran':'faltan'} ${m0(Math.abs(sum-S.goal))} frente a la meta)`:'(igual a la meta)'}</p>
+<h2 class="font-extrabold mt-5">ESTADÍSTICAS</h2><div class="grid grid-cols-2 gap-3 mt-2">${stat('Mejor día',best?m0(best.g):'—','g')}${stat('Total en el cochinito 🐷',m0(c.saved),'g')}${stat('Ganancia diaria promedio',m0(c.avgD),'g')}${stat('Cortes registrados',S.hist.length)}</div>
+<h2 class="font-extrabold mt-5">HISTORIAL</h2>
+<div class="card" style="padding:8px;overflow-x:auto">${S.hist.length?`<table class="w-full text-sm" style="min-width:420px"><tr class="mut text-xs text-left"><th class="p-2">Fecha</th><th>Cajas</th><th>Venta</th><th>Inversión</th><th>Ganancia PC</th></tr>
+${S.hist.slice(-15).reverse().map(h=>`<tr style="border-top:1px solid #1e2331"><td class="p-2">${h.d.slice(5)}</td><td>${h.b}</td><td>${m0(h.t)}</td><td class="cy">${m0(h.i)}</td><td class="${h.g<0?'rd':'g'}">${m0(h.g)}</td></tr>`).join('')}</table>`:'<p class="mut p-3">Aún no hay cortes. Registra el primero en Ventas.</p>'}</div>
+<div class="grid grid-cols-2 gap-3 mt-4"><button class="act cn" onclick="showJ=!showJ;R()">Exportar respaldo</button><button class="act dg" onclick="ask('reset',()=>{S=seed();S.hist=[];S.ord=[];save();R()})">${cf('reset','Reiniciar datos')}</button></div>
+${showJ?`<textarea id="jx" readonly class="in mt-3" rows="7" onfocus="this.select()">${esc(JSON.stringify(S))}</textarea><button class="act gr mt-2" onclick="const t=document.getElementById('jx');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}">Copiar respaldo</button><p class="text-xs mut mt-1">Pega este texto en un lugar seguro (notas o WhatsApp contigo mismo).</p>`:''}`}
+function R(){document.getElementById('app').innerHTML=[v1,v2,v3,v4][tab]();document.querySelectorAll('.nb').forEach((b,i)=>b.classList.toggle('on',i===tab))}
+R();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script></body></html>
